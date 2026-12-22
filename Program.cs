@@ -42,7 +42,7 @@ namespace SinemaBiletiSistemi
                         SalonHasilatDokumu();
                         break;
                     case "4":
-                        Console.WriteLine("Recursive hasılat modülü yakında eklenecek.");
+                        HasilatVeSadakatRaporu();
                         break;
                     case "0":
                         devam = false;
@@ -172,6 +172,45 @@ namespace SinemaBiletiSistemi
 
                 Console.WriteLine($"Salon {salon} -> Satılan Bilet: {salonBiletAdedi} | Toplam Hasılat: {salonToplami:F2} TL");
             }
+        }
+
+        // Özyinelemeli (Recursive) toplam hasılat ve sadakat indirimi raporu
+        static void HasilatVeSadakatRaporu()
+        {
+            if (satilanBiletSayisi == 0)
+            {
+                Console.WriteLine("Henüz satılmış bilet bulunmuyor.");
+                return;
+            }
+
+            double toplamHasilat = ToplamHasilatRecursive(0);
+            double sadakatIndirimi = SadakatIndirimiRecursive(satilanBiletSayisi);
+            double netHasilat = toplamHasilat - sadakatIndirimi;
+
+            Console.WriteLine("\n--- Toplam Hasılat ve Sadakat İndirimi Raporu ---");
+            Console.WriteLine($"Toplam Satılan Bilet Adedi : {satilanBiletSayisi}");
+            Console.WriteLine($"Brüt Toplam Hasılat        : {toplamHasilat:F2} TL");
+            Console.WriteLine($"Kademeli Sadakat İndirimi  : {sadakatIndirimi:F2} TL");
+            Console.WriteLine($"Net Hasılat                : {netHasilat:F2} TL");
+        }
+
+        // Dizideki bilet tutarlarını özyinelemeli (recursive) toplayan metot
+        static double ToplamHasilatRecursive(int indeks)
+        {
+            if (indeks >= satilanBiletSayisi)
+                return 0;
+
+            return biletTutarlari[indeks] + ToplamHasilatRecursive(indeks + 1);
+        }
+
+        // Bilet sayısına göre kademeli sadakat indirimi hesaplayan recursive metot
+        static double SadakatIndirimiRecursive(int biletAdedi)
+        {
+            if (biletAdedi <= 1)
+                return 0;
+
+            // Her ek bilet için kademeli 5 TL sadakat indirimi birikir
+            return 5.0 + SadakatIndirimiRecursive(biletAdedi - 1);
         }
     }
 }
